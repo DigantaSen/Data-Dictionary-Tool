@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Dictionary Tool - Relational Database Schema Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🗃️ Data Dictionary Tool</h1>
+            <p class="subtitle">Relational Database Schema Analyzer & Documentation Generator</p>
+        </header>
+
+        <div class="tool-description">
+            <h2>What is a Data Dictionary?</h2>
+            <p>A Data Dictionary is a comprehensive documentation tool that describes the structure, relationships,
+                and constraints of a database. It serves as a reference guide for developers, administrators, and users
+                to understand the database schema, table relationships, and data integrity rules.</p>
+
+            <div class="features">
+                <div class="feature">
+                    <h3>📊 Schema Analysis</h3>
+                    <p>Parse table definitions, columns, data types, and constraints</p>
+                </div>
+                <div class="feature">
+                    <h3>🔗 Relationship Mapping</h3>
+                    <p>Visualize foreign key relationships and table dependencies</p>
+                </div>
+                <div class="feature">
+                    <h3>📋 Documentation Generation</h3>
+                    <p>Create comprehensive glossaries and export to HTML/PDF</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2>Database Schema Input</h2>
+
+            <div class="input-tabs">
+                <button class="tab-btn active" data-tab="json">JSON Format</button>
+                <button class="tab-btn" data-tab="xml">XML Format</button>
+                <button class="tab-btn" data-tab="sql">SQL DDL</button>
+            </div>
+
+            <div class="tab-content">
+                <div class="tab-pane active" id="json-tab">
+                    <label for="jsonInput">Database Schema (JSON Format):</label>
+                    <textarea id="jsonInput" placeholder="Paste your database schema in JSON format...
+
+Example:
+{
+  &quot;database&quot;: &quot;ecommerce_db&quot;,
+  &quot;tables&quot;: [
+    {
+      &quot;name&quot;: &quot;customers&quot;,
+      &quot;description&quot;: &quot;Customer information table&quot;,
+      &quot;columns&quot;: [
+        {
+          &quot;name&quot;: &quot;customer_id&quot;,
+          &quot;type&quot;: &quot;INT&quot;,
+          &quot;constraints&quot;: [&quot;PRIMARY KEY&quot;, &quot;AUTO_INCREMENT&quot;],
+          &quot;description&quot;: &quot;Unique customer identifier&quot;
+        },
+        {
+          &quot;name&quot;: &quot;email&quot;,
+          &quot;type&quot;: &quot;VARCHAR(255)&quot;,
+          &quot;constraints&quot;: [&quot;UNIQUE&quot;, &quot;NOT NULL&quot;],
+          &quot;description&quot;: &quot;Customer email address&quot;
+        }
+      ]
+    }
+  ],
+  &quot;relationships&quot;: [
+    {
+      &quot;type&quot;: &quot;foreign_key&quot;,
+      &quot;from_table&quot;: &quot;orders&quot;,
+      &quot;from_column&quot;: &quot;customer_id&quot;,
+      &quot;to_table&quot;: &quot;customers&quot;,
+      &quot;to_column&quot;: &quot;customer_id&quot;
+    }
+  ]
+}"></textarea>
+                </div>
+
+                <div class="tab-pane" id="xml-tab">
+                    <label for="xmlInput">Database Schema (XML Format):</label>
+                    <textarea id="xmlInput" placeholder="Paste your database schema in XML format...
+
+Example:
+&lt;database name=&quot;ecommerce_db&quot;&gt;
+  &lt;tables&gt;
+    &lt;table name=&quot;customers&quot; description=&quot;Customer information table&quot;&gt;
+      &lt;columns&gt;
+        &lt;column name=&quot;customer_id&quot; type=&quot;INT&quot; constraints=&quot;PRIMARY KEY,AUTO_INCREMENT&quot; description=&quot;Unique customer identifier&quot; /&gt;
+        &lt;column name=&quot;email&quot; type=&quot;VARCHAR(255)&quot; constraints=&quot;UNIQUE,NOT NULL&quot; description=&quot;Customer email address&quot; /&gt;
+      &lt;/columns&gt;
+    &lt;/table&gt;
+  &lt;/tables&gt;
+  &lt;relationships&gt;
+    &lt;relationship type=&quot;foreign_key&quot; from_table=&quot;orders&quot; from_column=&quot;customer_id&quot; to_table=&quot;customers&quot; to_column=&quot;customer_id&quot; /&gt;
+  &lt;/relationships&gt;
+&lt;/database&gt;"></textarea>
+                </div>
+
+                <div class="tab-pane" id="sql-tab">
+                    <label for="sqlInput">Database Schema (SQL DDL):</label>
+                    <textarea id="sqlInput" placeholder="Paste your SQL DDL statements...
+
+Example:
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT NOT NULL,
+    order_date DATE NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);"></textarea>
+                </div>
+            </div>
+
+            <div class="input-controls">
+                <button id="parseSchema" class="primary-btn">
+                    <span class="btn-icon">🔍</span>
+                    Parse Schema
+                </button>
+                <button id="loadSample" class="secondary-btn">
+                    <span class="btn-icon">📝</span>
+                    Load Sample Data
+                </button>
+                <button id="clearInput" class="secondary-btn">
+                    <span class="btn-icon">🗑️</span>
+                    Clear Input
+                </button>
+            </div>
+        </div>
+
+        <div class="output-section" id="outputSection" style="display: none;">
+            <div class="output-tabs">
+                <button class="output-tab-btn active" data-tab="diagram">
+                    <span class="btn-icon">📊</span>
+                    Relationship Diagram
+                </button>
+                <button class="output-tab-btn" data-tab="dictionary">
+                    <span class="btn-icon">📚</span>
+                    Data Dictionary
+                </button>
+                <button class="output-tab-btn" data-tab="glossary">
+                    <span class="btn-icon">📋</span>
+                    Table Glossary
+                </button>
+            </div>
+
+            <div class="output-controls">
+                <button id="exportHTML" class="export-btn">
+                    <span class="btn-icon">🌐</span>
+                    Export HTML
+                </button>
+                <button id="exportPDF" class="export-btn">
+                    <span class="btn-icon">📄</span>
+                    Export PDF
+                </button>
+                <button id="generateReport" class="export-btn">
+                    <span class="btn-icon">📊</span>
+                    Full Report
+                </button>
+            </div>
+
+            <div class="output-content">
+                <div class="output-pane active" id="diagram-pane">
+                    <div class="pane-header">
+                        <h3>Table Relationship Diagram</h3>
+                        <p>Visual representation of table relationships and foreign key constraints</p>
+                    </div>
+                    <div id="relationshipDiagram" class="diagram-container">
+                    </div>
+                </div>
+
+                <div class="output-pane" id="dictionary-pane">
+                    <div class="pane-header">
+                        <h3>Comprehensive Data Dictionary</h3>
+                        <p>Detailed documentation of all database components</p>
+                    </div>
+                    <div id="dataDictionary" class="dictionary-container">
+                    </div>
+                </div>
+
+                <div class="output-pane" id="glossary-pane">
+                    <div class="pane-header">
+                        <h3>Database Glossary</h3>
+                        <p>Alphabetical listing of all tables, columns, and their definitions</p>
+                    </div>
+                    <div id="databaseGlossary" class="glossary-container">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="error-section" id="errorSection" style="display: none;">
+            <div class="error-content">
+                <h3>⚠️ Schema Parsing Error</h3>
+                <div id="errorMessage"></div>
+                <button id="dismissError" class="secondary-btn">Dismiss</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h2>Instructions for Use</h2>
+
+            <div class="instruction-grid">
+                <div class="instruction-card">
+                    <h3>1. Input Formats Supported</h3>
+                    <ul>
+                        <li><strong>JSON:</strong> Structured format with tables, columns, and relationships</li>
+                        <li><strong>XML:</strong> Standard XML schema definition</li>
+                        <li><strong>SQL DDL:</strong> CREATE TABLE statements with foreign keys</li>
+                    </ul>
+                </div>
+
+                <div class="instruction-card">
+                    <h3>2. Required Schema Elements</h3>
+                    <ul>
+                        <li>Table names and descriptions</li>
+                        <li>Column names, data types, and constraints</li>
+                        <li>Primary key definitions</li>
+                        <li>Foreign key relationships</li>
+                    </ul>
+                </div>
+
+                <div class="instruction-card">
+                    <h3>3. Output Features</h3>
+                    <ul>
+                        <li>Visual relationship diagrams</li>
+                        <li>Comprehensive data dictionary</li>
+                        <li>Alphabetical glossary</li>
+                        <li>HTML and PDF export options</li>
+                    </ul>
+                </div>
+
+                <div class="instruction-card">
+                    <h3>4. Export Options</h3>
+                    <ul>
+                        <li><strong>HTML Export:</strong> Standalone HTML documentation</li>
+                        <li><strong>PDF Export:</strong> Printable PDF documentation</li>
+                        <li><strong>Full Report:</strong> Complete analysis with all components</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Data Dictionary Tool - Comprehensive Database Documentation Generator</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="../Q6/script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,185 @@
+{
+  "database": "Educational Management System",
+  "tables": [
+    {
+      "name": "students",
+      "description": "Student information and enrollment details",
+      "columns": [
+        {
+          "name": "student_id",
+          "type": "INT",
+          "constraints": ["PRIMARY KEY", "AUTO_INCREMENT"],
+          "description": "Unique student identifier"
+        },
+        {
+          "name": "first_name",
+          "type": "VARCHAR(100)",
+          "constraints": ["NOT NULL"],
+          "description": "Student's first name"
+        },
+        {
+          "name": "last_name",
+          "type": "VARCHAR(100)",
+          "constraints": ["NOT NULL"],
+          "description": "Student's last name"
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(255)",
+          "constraints": ["UNIQUE", "NOT NULL"],
+          "description": "Student's email address"
+        },
+        {
+          "name": "enrollment_date",
+          "type": "DATE",
+          "constraints": ["NOT NULL"],
+          "description": "Date of enrollment"
+        },
+        {
+          "name": "major_id",
+          "type": "INT",
+          "constraints": ["FOREIGN KEY"],
+          "description": "Reference to student's major"
+        }
+      ]
+    },
+    {
+      "name": "majors",
+      "description": "Academic majors and degree programs",
+      "columns": [
+        {
+          "name": "major_id",
+          "type": "INT",
+          "constraints": ["PRIMARY KEY", "AUTO_INCREMENT"],
+          "description": "Unique major identifier"
+        },
+        {
+          "name": "major_name",
+          "type": "VARCHAR(200)",
+          "constraints": ["NOT NULL", "UNIQUE"],
+          "description": "Name of the academic major"
+        },
+        {
+          "name": "department",
+          "type": "VARCHAR(100)",
+          "constraints": ["NOT NULL"],
+          "description": "Academic department"
+        },
+        {
+          "name": "degree_type",
+          "type": "ENUM('Bachelor','Master','PhD')",
+          "constraints": ["DEFAULT 'Bachelor'"],
+          "description": "Type of degree offered"
+        }
+      ]
+    },
+    {
+      "name": "courses",
+      "description": "Course catalog and information",
+      "columns": [
+        {
+          "name": "course_id",
+          "type": "INT",
+          "constraints": ["PRIMARY KEY", "AUTO_INCREMENT"],
+          "description": "Unique course identifier"
+        },
+        {
+          "name": "course_code",
+          "type": "VARCHAR(10)",
+          "constraints": ["UNIQUE", "NOT NULL"],
+          "description": "Course code (e.g., CS101)"
+        },
+        {
+          "name": "course_name",
+          "type": "VARCHAR(255)",
+          "constraints": ["NOT NULL"],
+          "description": "Full course name"
+        },
+        {
+          "name": "credits",
+          "type": "INT",
+          "constraints": ["NOT NULL", "CHECK (credits > 0)"],
+          "description": "Credit hours for the course"
+        },
+        {
+          "name": "major_id",
+          "type": "INT",
+          "constraints": ["FOREIGN KEY"],
+          "description": "Reference to major offering the course"
+        }
+      ]
+    },
+    {
+      "name": "enrollments",
+      "description": "Student course enrollments and grades",
+      "columns": [
+        {
+          "name": "enrollment_id",
+          "type": "INT",
+          "constraints": ["PRIMARY KEY", "AUTO_INCREMENT"],
+          "description": "Unique enrollment identifier"
+        },
+        {
+          "name": "student_id",
+          "type": "INT",
+          "constraints": ["FOREIGN KEY", "NOT NULL"],
+          "description": "Reference to enrolled student"
+        },
+        {
+          "name": "course_id",
+          "type": "INT",
+          "constraints": ["FOREIGN KEY", "NOT NULL"],
+          "description": "Reference to enrolled course"
+        },
+        {
+          "name": "semester",
+          "type": "VARCHAR(20)",
+          "constraints": ["NOT NULL"],
+          "description": "Semester of enrollment (e.g., Fall 2024)"
+        },
+        {
+          "name": "grade",
+          "type": "CHAR(2)",
+          "constraints": [],
+          "description": "Final grade received (A, B, C, D, F)"
+        },
+        {
+          "name": "enrollment_date",
+          "type": "TIMESTAMP",
+          "constraints": ["DEFAULT CURRENT_TIMESTAMP"],
+          "description": "Date of course enrollment"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "foreign_key",
+      "from_table": "students",
+      "from_column": "major_id",
+      "to_table": "majors",
+      "to_column": "major_id"
+    },
+    {
+      "type": "foreign_key",
+      "from_table": "courses",
+      "from_column": "major_id",
+      "to_table": "majors",
+      "to_column": "major_id"
+    },
+    {
+      "type": "foreign_key",
+      "from_table": "enrollments",
+      "from_column": "student_id",
+      "to_table": "students",
+      "to_column": "student_id"
+    },
+    {
+      "type": "foreign_key",
+      "from_table": "enrollments",
+      "from_column": "course_id",
+      "to_table": "courses",
+      "to_column": "course_id"
+    }
+  ]
+}
